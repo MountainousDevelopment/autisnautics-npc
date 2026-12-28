@@ -455,6 +455,9 @@ public final class Navigator {
             return false;
         }
         if (!refresh && !backingOff && (!found.complete || found.cost > bot.brain.practice.travel().choose(LONG_WAY,190,310)) && tryPoweredTravel()) return false;
+        if (!refresh && !backingOff && target != null && found.cost >= 75
+                && Ships.toWorld(bot.level(), target.pos()).distanceToSqr(bot.position()) >= 16*16
+                && tryGrapple()) return false;
         if (found.length() < 2) {
             BlockPos s = startNode();
             path = null;
@@ -554,6 +557,10 @@ public final class Navigator {
             state = State.FLYING;
             return true;
         }
+        return tryGrapple();
+    }
+
+    private boolean tryGrapple() {
         if (target == null || !grapple.start(Ships.toWorld(bot.level(), target.pos()))) return false;
         path = null;
         state = State.GRAPPLING;

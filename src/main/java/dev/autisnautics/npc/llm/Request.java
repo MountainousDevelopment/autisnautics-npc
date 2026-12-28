@@ -85,7 +85,7 @@ public record Request(UUID botId, UUID askerId, String botName, String orderText
         for transfers. Recheck changed or unverified locations before acting.
         During work, inspect before guessing and use the returned observation on the next turn.
         Outside work an inspection reports directly to the owner.
-        For ordinary chat, answer questions with say. For a single simple order use its action.
+        For ordinary chat, answer questions and follow-ups with say. Prior orders are history. Never restart one unless the latest message requests it. For a single simple order use its action.
         For an ongoing minimum stock in a container return action maintain with x,y,z,item,count (minimum),
         limit (lifetime deliveries) or continuous:true if explicitly ongoing. Set craft:true if production requested.
         For a supplied production line include input:{x,y,z,item,count} for the source and quantity per batch
