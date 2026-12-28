@@ -172,6 +172,11 @@ public final class WorkGoal {
         if(line.equalsIgnoreCase("progress") || line.equalsIgnoreCase("what are you doing?")){
             say(b,status());return true;
         }
+        if (!question.isBlank() && line.matches("(?i)(no|nope|no thanks)[.! ]*")) {
+            pause(b.record);
+            say(b,"Paused "+task+".");
+            return true;
+        }
         String[] args=line.toLowerCase(Locale.ROOT).split(" +");
         if(args[0].equals("redirect")){
             if(args.length!=5 || !(args[1].equals("delivery")?delivery!=null:args[1].equals("destination") && destination!=null)){
@@ -207,7 +212,7 @@ public final class WorkGoal {
         b.record.journal.event("Updated instructions for "+task+": "+line);
         if(milestones!=null)milestones.block();
         Assignment.release(b.record);
-        hold(b); wake=null; cooldown=failures=0;
+        hold(b); wake=null; cooldown=0;
         say(b,"Continuing "+task+" with your update.");return true;
     }
     private void revisePlan(BotPlayer b,JsonObject answer){

@@ -249,6 +249,7 @@ public final class BotBrain {
     private int stuckRow;
     private long lastStuckAskAt = Long.MIN_VALUE / 4;
     private boolean stuckPending;
+    public void receivedReply() { stuckPending = false; }
 
     /**
      * A finish that reports failure. In llm mode (never for ATTACK) the bot asks the language service for a
@@ -268,6 +269,7 @@ public final class BotBrain {
             o.resume.checkedHarnessSupply=true;
             dev.autisnautics.npc.compat.HarnessFuel.maintain(bot);
         }
+        rec().journal.event((failed ? "Failed: " : "Completed: ") + o.describe().getString() + " — " + report.getString());
         practice.finish(o,failed);
         if(behavior.finished(o,failed,report.getString())) return;
         if (failed) {
@@ -299,7 +301,10 @@ public final class BotBrain {
         if (bot.tickCount - lastStuckAskAt < stuckAskIntervalTicks) return false;
         ServerPlayer owner = BotManager.get().onlineOwner(rec());
         if (owner == null) return false;
-        if (BotManager.get().ask(bot, owner, "I got stuck: " + report.getString()) != BotManager.AskResult.ASKED) return false;
+        // Retire the failed order before asking. A chat reply or timeout leaves the bot idle.
+        accept(Order.stay(bot.blockPosition()));
+        BotManager.get().workRequest(bot, owner, "Worker failure: " + o.describe().getString() + " — " + report.getString(),
+            "Suggest a different recovery action or ask for help. Do not repeat the failed order.");
         stuckRow++;
         lastStuckAskAt = bot.tickCount;
         stuckPending = true;

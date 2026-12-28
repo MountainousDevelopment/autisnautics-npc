@@ -21,6 +21,12 @@ public final class WorkJournal {
         if(!s.isBlank() && !s.equals(q.peekLast()))q.addLast(s);
         while(q.size()>limit)q.removeFirst();
     }
+    public static boolean acknowledgement(String line) {
+        return line.strip().matches("(?i)(ok(?:ay)?|thanks|thank you|got it|cool|great|nice|alright)[.! ]*");
+    }
+    public static boolean cancelReply(String line) {
+        return line.strip().matches("(?i)(cancel|never ?mind|forget it|stop|don't|do not)[.! ]*");
+    }
     public List<String> owner(String line){
         if(recent.size()==6)append(archive,clip(recent.removeFirst(),180),48);
         recent.addLast(clip(line,1600));

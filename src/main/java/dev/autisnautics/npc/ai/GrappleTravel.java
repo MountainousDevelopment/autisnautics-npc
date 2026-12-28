@@ -80,9 +80,16 @@ final class GrappleTravel {
         for (GrappleTool t : GrappleTool.TOOLS) {
             if (!t.ready(bot)) continue;
             nextTry = bot.tickCount + RETRY_TICKS;
-            if (eyes.distanceTo(target) > t.range(bot) + 8) continue;
-            Vec3 floor = floorUnder(target);
-            if (floor == null) return false;
+            // Keep the final navigation goal. After landing Navigator replans from the new position.
+            double reach = t.range(bot);
+            Vec3 waypoint = target;
+            if (eyes.distanceTo(target) > reach) {
+                if (Ships.under(bot) != null || across < MIN_DISTANCE || reach < 6) continue;
+                double step = Math.min(across, reach * 0.8);
+                waypoint = bot.position().add(dx * step / across, 0, dz * step / across);
+            }
+            Vec3 floor = floorUnder(waypoint);
+            if (floor == null) continue;
             Vec3 at = Ships.toWorld(bot.level(), floor);
             if (t.flingSpeed()<=0 && !safeCorridor(at,2)) continue;
             Vec3 anchor = t.flingSpeed() > 0 ? flingAnchor(t, eyes, at) : haulAnchor(t, eyes, at);
@@ -307,8 +314,8 @@ final class GrappleTravel {
         double top = pos.y;
         var fields = MachineFields.nearby(bot);
         // it stands on the ground in the tick it is flung, and ground friction takes its share of the first step
-        double drag = Air.DRAG * level.getBlockState(bot.getOnPos()).getBlock().getFriction();
-        for (int n = 0; n < 90; n++, drag = Air.DRAG) {
+        double drag = 0.97 * level.getBlockState(bot.getOnPos()).getBlock().getFriction();
+        for (int n = 0; n < 90; n++, drag = 0.97) {
             Vec3 miss = Air.miss(pos, v, at);
             double off = miss.horizontalDistance();
             if (off > 0.05) v = v.add(miss.scale(Math.min(1, off * 4) * Air.STEER / off));

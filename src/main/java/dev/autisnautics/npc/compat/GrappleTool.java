@@ -14,6 +14,14 @@ public interface GrappleTool {
     /** The bot has it, can pay for it, and the mod allows it. */
     boolean ready(BotPlayer bot);
 
+    static String mobility(BotPlayer bot) {
+        if (!dev.autisnautics.npc.config.NpcConfig.USE_GRAPPLES.get()) return "";
+        var options = new java.util.LinkedHashSet<String>();
+        for (var tool : TOOLS) if (tool.ready(bot))
+            options.add(tool.getClass().getSimpleName()+" ready, range "+(int)tool.range(bot)+" blocks");
+        return options.isEmpty() ? "" : " | Mobility: "+String.join(", ",options)+"; navigation can chain grapple hops";
+    }
+
     /** How far it can grip, in blocks from the eyes. */
     double range(BotPlayer bot);
 

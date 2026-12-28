@@ -483,8 +483,12 @@ public final class BotManager {
             tell(r,Component.literal(bot.brain.behavior.command(asker,"approve "+key.substring(14))));
             return AskResult.ASKED;
         }
+        if (dev.autisnautics.npc.llm.WorkJournal.acknowledgement(key)) {
+            tell(r, Component.literal("Got it."));
+            return AskResult.ASKED;
+        }
         if(r.assignment.busy())r.assignment.cancel(bot);
-        if(key.matches("stop[.!]?")){
+        if(dev.autisnautics.npc.llm.WorkJournal.cancelReply(key)){
             if(r.watches.active())r.watches.stop(bot);
             r.currentWork().pause(r);
             bot.brain.behavior.cancel();
@@ -538,7 +542,7 @@ public final class BotManager {
                     }
                 }
         Request request = new Request(bot.record.id, asker.getUUID(), bot.record.name,
-            context+bot.record.order.describe().getString()+(context.isEmpty()?" | Helpers "+dev.autisnautics.npc.llm.Assignment.roster(bot):"")+" | "+bot.record.skills.context()+" | "+bot.brain.behavior.learningContext()+bot.record.journal.context(messages.getLast())+" | "+bot.record.watches.summary()+bot.record.places.context(bot,messages.getLast()), bot.getX(), bot.getY(), bot.getZ(), bot.getHealth(),
+            context+bot.record.order.describe().getString()+dev.autisnautics.npc.compat.GrappleTool.mobility(bot)+(context.isEmpty()?" | Helpers "+dev.autisnautics.npc.llm.Assignment.roster(bot):"")+" | "+bot.record.skills.context()+" | "+bot.brain.behavior.learningContext()+bot.record.journal.context(messages.getLast())+" | "+bot.record.watches.summary()+bot.record.places.context(bot,messages.getLast()), bot.getX(), bot.getY(), bot.getZ(), bot.getHealth(),
             inventory, List.copyOf(nearby), messages, List.of(), null);
         bot.brain.behavior.sent(request);
         dev.autisnautics.npc.status.NpcStatusSync.beginThinking(bot);
@@ -644,6 +648,7 @@ public final class BotManager {
         BotPlayer bot = r.entity;
         var behavior=bot.brain.behavior;
         if(!behavior.receive(result.request())) return;
+        bot.brain.receivedReply();
         dev.autisnautics.npc.status.NpcStatusSync.endThinking(bot);
         if(r.currentWork().receive(bot,onlineOwner(r),result)) return;
         if (result.error() != null || result.answer() == null) {
